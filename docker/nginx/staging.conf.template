@@ -1,0 +1,47 @@
+# --------------------
+# FRONTEND
+# --------------------
+server {
+    listen 443 ssl;
+    server_name datashare.quaxarpruebas.com;
+
+    ssl_certificate /etc/letsencrypt/live/datashare.quaxarpruebas.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/datashare.quaxarpruebas.com/privkey.pem;
+
+    location / {
+        proxy_pass http://frontend:5173;
+        proxy_http_version 1.1;
+
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+# --------------------
+# API
+# --------------------
+server {
+    listen 443 ssl;
+    server_name api-datashare.quaxarpruebas.com;
+
+    ssl_certificate /etc/letsencrypt/live/datashare.quaxarpruebas.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/datashare.quaxarpruebas.com/privkey.pem;
+
+    root /var/www/html/public;
+    index index.php;
+
+    location / {
+        try_files $uri /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /var/www/html/public/index.php;
+        fastcgi_pass backend:9000;
+    }
+}

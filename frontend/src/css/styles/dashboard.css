@@ -1,0 +1,495 @@
+/* Dashboard-only overrides & layout */
+
+:root {
+  --app-gutter: 24px;     /* padding lateral */
+  --app-gutter2: 48px;    /* 2 * gutter (sin multiplicación en calc) */
+
+  --dash-sidebar: 260px;
+  --dash-rail: 320px;
+}
+
+/* Utilidad (por si no existe en tu sistema) */
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+
+/* Header fijo al 100% */
+.topbar--fixed {
+  position: fixed;
+  left: 0; right: 0; top: 0;
+  z-index: 90;
+  padding: var(--s4) 0;
+}
+
+/* El “capsule” del header se estira al ancho útil */
+.topbar__inner--wide {
+  width: calc(100% - var(--app-gutter2));
+  margin: 0 var(--app-gutter);
+  flex-wrap: wrap; /* responsive real */
+}
+
+/* Search más ancho */
+.topbar__search {
+  flex: 1 1 560px;
+  min-width: 220px;
+}
+.topbar__searchInput {
+  width: 100%;
+  max-width: 760px;
+}
+
+/* Contenido baja según altura real del header */
+.page--app {
+  padding:
+    calc(var(--topbar-h, 76px) + var(--s6))
+    var(--app-gutter)
+    var(--s9);
+}
+
+/* Toasts debajo del header (para que no lo tapen) */
+.toast-stack {
+  top: calc(var(--topbar-h, 76px) + 10px);
+  z-index: 95;
+}
+
+/* Grid principal: sidebar / main / rail */
+.dash {
+  display: grid;
+  grid-template-columns: var(--dash-sidebar) minmax(0, 1fr) var(--dash-rail);
+  gap: var(--s6);
+  align-items: start;
+  width: 100%;
+}
+
+/* Sticky side panels (se pegan debajo del header fijo) */
+.sidebar,
+.dash-rail {
+  position: sticky;
+  top: calc(var(--topbar-h, 76px) + var(--s6));
+}
+
+/* Responsive: colapsa a 1 columna */
+@media (max-width: 1100px) {
+  .dash {
+    grid-template-columns: 1fr;
+  }
+  .sidebar,
+  .dash-rail {
+    position: static;
+  }
+  .topbar__badges {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+/* Head del dashboard */
+.dash-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s5);
+  margin-bottom: var(--s6);
+}
+.dash-h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.dash-sub {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* NAV */
+.nav__title {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: var(--s4);
+}
+.nav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.nav__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  color: var(--text);
+  text-decoration: none;
+}
+.nav__item:hover {
+  border-color: var(--border);
+  background: var(--surface2);
+}
+.nav__item--active {
+  background: var(--surface2);
+  border-color: var(--border);
+}
+.nav__icon {
+  width: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.nav__label {
+  font-size: 13px;
+  font-weight: 700;
+}
+.nav__support {
+  margin-top: var(--s6);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--border);
+}
+.nav__supportTitle {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.nav__supportRow {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* KPI row */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s5);
+  margin-bottom: var(--s6);
+}
+@media (max-width: 700px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi {
+  position: relative;
+  overflow: hidden;
+}
+.kpi::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 3px;
+  background: var(--kpi-accent, linear-gradient(90deg, rgba(255,255,255,.15), rgba(255,255,255,.05)));
+}
+.kpi__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s5);
+}
+.kpi__label {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.kpi__value {
+  font-size: 22px;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.kpi--blue   { --kpi-accent: linear-gradient(90deg, rgba(74,144,226,.95), rgba(74,144,226,.15)); }
+.kpi--purple { --kpi-accent: linear-gradient(90deg, rgba(168,85,247,.95), rgba(168,85,247,.15)); }
+.kpi--green  { --kpi-accent: linear-gradient(90deg, rgba(34,197,94,.9), rgba(34,197,94,.14)); }
+.kpi--orange { --kpi-accent: linear-gradient(90deg, rgba(249,115,22,.95), rgba(249,115,22,.15)); }
+.kpi--neutral{ --kpi-accent: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.06)); }
+
+/* Botones compactos para quick actions */
+.btn--sm {
+  height: 38px;
+  padding: 0 14px;
+  font-size: 12px;
+  border-radius: 12px;
+}
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Tabla: sin min-width agresivo */
+.table--fit {
+  min-width: 0 !important;
+}
+
+/* Tags (SUCCESS / BLOCKED / ACTIVE / etc.) */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tag--ok {
+  border-color: rgba(96, 201, 144, .35);
+  background: rgba(96, 201, 144, .14);
+}
+.tag--warn {
+  border-color: rgba(245, 158, 11, .35);
+  background: rgba(245, 158, 11, .14);
+}
+.tag--danger {
+  border-color: rgba(244, 63, 94, .35);
+  background: rgba(244, 63, 94, .14);
+}
+.tag--info {
+  border-color: rgba(59, 130, 246, .35);
+  background: rgba(59, 130, 246, .14);
+}
+
+/* Rail content helpers */
+.kv-list {
+  display: grid;
+  gap: 10px;
+}
+.kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.kv__label {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.kv__value {
+  font-size: 12px;
+  font-weight: 800;
+  text-align: right;
+}
+.rail-actions {
+  margin-top: var(--s5);
+}
+
+/* Lists (alerts, saved views, datasets) */
+.list {
+  display: grid;
+  gap: 10px;
+}
+.list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+}
+.list__title {
+  font-size: 12px;
+  font-weight: 700;
+}
+.list__hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Compliance snapshot */
+.meta-grid {
+  display: grid;
+  gap: 12px;
+}
+.meta-item dt {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.meta-item dd {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Bar chart */
+.bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+  height: 170px;
+  margin-bottom: 10px;
+}
+.bar {
+  position: relative;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--primary) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+}
+.bar__cap {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
+}
+.bars__labels {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 14px;
+}
+.bars__lbl {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+
+/* =========================================
+   Sidebar Navigation UX polish (scoped)
+   Afecta SOLO el <aside class="card sidebar">
+   ========================================= */
+
+.sidebar{
+  /* El problema principal: elementos pegados al borde */
+  padding: var(--s5);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Nav como columna para empujar SUPPORT hacia abajo */
+.sidebar .nav{
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* “NAVIGATION” con respiración */
+.sidebar .nav__title{
+  margin: 0;
+  padding: 0 6px;               /* <- clave para que no pegue */
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Lista con ritmo consistente */
+.sidebar .nav__list{
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+/* Items: se sienten “botón” (hit area + radio) */
+.sidebar .nav__item{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  min-height: 44px;             /* accesible touch */
+  padding: 10px 12px;
+
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+
+  text-decoration: none;
+  color: var(--text);
+
+  transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.sidebar .nav__icon{
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  opacity: .92;
+}
+
+.sidebar .nav__label{
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Hover: claro pero sobrio (dark/light friendly) */
+.sidebar .nav__item:hover{
+  background: color-mix(in srgb, var(--surface2), transparent 35%);
+  border-color: color-mix(in srgb, var(--border), transparent 0%);
+}
+
+/* Focus visible: UX + accesibilidad */
+.sidebar .nav__item:focus-visible{
+  outline: none;
+  border-color: color-mix(in srgb, var(--primary), transparent 60%);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary), transparent 84%);
+}
+
+/* Active: visible sin gritar */
+.sidebar .nav__item--active,
+.sidebar .nav__item[aria-current="page"]{
+  background: var(--surface2);
+  border-color: color-mix(in srgb, var(--primary), transparent 65%);
+}
+.sidebar .nav__item--active .nav__label,
+.sidebar .nav__item[aria-current="page"] .nav__label{
+  font-weight: 700;
+}
+
+/* SUPPORT: separación + “sticky bottom” dentro del card */
+.sidebar .nav__support{
+  margin-top: auto;
+  padding-top: var(--s4);
+  border-top: 1px solid var(--border);
+}
+
+.sidebar .nav__supportTitle{
+  margin: 0 0 6px;
+  padding: 0 6px;               /* <- mismo aire que NAVIGATION */
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sidebar .nav__supportRow{
+  padding: 0 6px;               /* <- aire lateral */
+  font-size: 12px;
+  color: var(--muted);
+}

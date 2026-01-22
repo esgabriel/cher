@@ -1,0 +1,39 @@
+# ─────────────────────────────
+# Environment files
+.env
+.env.*
+!.env.example
+
+# ─────────────────────────────
+# Laravel
+/backend/vendor/
+/backend/storage/*.key
+/backend/storage/logs/
+/backend/storage/framework/
+/backend/bootstrap/cache/
+/backend/node-modules
+
+# ─────────────────────────────
+# React / Node
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.vite/
+
+# ─────────────────────────────
+# Docker
+docker/certbot/conf/*
+!docker/certbot/conf/.gitkeep
+docker/certbot/www/*
+!docker/certbot/www/.gitkeep
+
+# ─────────────────────────────
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# ─────────────────────────────
+# Backups
+backups/

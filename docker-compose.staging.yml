@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: staging-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/nginx/staging.conf.template:/etc/nginx/templates/default.conf.template
+      - ./docker/certbot/conf:/etc/letsencrypt
+      - ./docker/certbot/www:/var/www/certbot
+    environment:
+      DOMAIN: datashare.quaxarpruebas.com
+      FRONT_SUBDOMAIN: datashare
+      API_SUBDOMAIN: api-datashare
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    container_name: staging-backend
+    working_dir: /var/www/html
+    env_file: .env.staging
+    volumes:
+      - ./backend:/var/www/html
+    command: php-fpm
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: staging-frontend
+    working_dir: /app
+    env_file: .env.staging
+    volumes:
+      - ./frontend:/app
+    command: npm run dev -- --host
+    restart: unless-stopped
+
+  certbot:
+    image: certbot/certbot
+    container_name: staging-certbot
+    volumes:
+      - ./docker/certbot/conf:/etc/letsencrypt
+      - ./docker/certbot/www:/var/www/certbot
